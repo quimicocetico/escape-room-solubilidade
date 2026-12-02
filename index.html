@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Operação Laboratório: Desafio da Solubilidade</title>
+  <style>
+    :root {
+      --bg: #f4f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dbe4ee;
+      --border-strong: #94a3b8;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --primary: #0f6277;
+      --primary-hover: #0b4f61;
+      --primary-soft: #e6f4f7;
+      --success: #15803d;
+      --success-bg: #ecfdf5;
+      --success-border: #86efac;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --error: #be123c;
+      --error-bg: #fff1f2;
+      --error-border: #fda4af;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body.is-start-or-final {
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Top Progress Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .phase-badge {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .phase-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .step-counter {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #14849e);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .container {
+        padding: 22px 20px 32px;
+      }
+      .card {
+        padding: 24px 24px;
+      }
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    h1 { font-size: 1.45rem; }
+    h2 { font-size: 1.2rem; }
+    h3 { font-size: 1.02rem; }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+    }
+
+    /* Hero / Start Screen */
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin: 14px 0;
+      font-size: 0.92rem;
+    }
+
+    .info-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .info-box li {
+      margin-bottom: 4px;
+    }
+
+    .resume-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .resume-banner h3 {
+      color: var(--warn);
+      margin-bottom: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Form Inputs */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 98, 119, 0.16);
+    }
+
+    .numeric-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .numeric-input-wrap .text-input {
+      max-width: 210px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .unit-chip {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-soft);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Challenge Header & Context */
+    .challenge-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .narrative-note {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    /* Choice Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 560px) {
+      .options-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      text-align: left;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .option-btn.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .option-btn.is-correct-locked {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    /* Phase 2 Sub-classification */
+    .subq-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+      background: var(--surface-alt);
+    }
+
+    .subq-group.is-locked-ok {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .subq-label {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-row.two-items {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 46px;
+      padding: 8px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .seg-btn.is-selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .seg-btn:disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    /* SVG Interactive Chart (Phase 2) */
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      padding: 10px 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    .chart-point-hit {
+      cursor: pointer;
+    }
+
+    .chart-readout {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Phase 3 Test Tubes */
+    .lab-stage {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #f8fafc 0%, #eef4f8 100%);
+      padding: 14px 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .lab-stage svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .lab-evidence {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .precipitate-anim {
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    /* Phase 4 Organic Molecules & Tap-to-Fill */
+    .molecules-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .molecules-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .mol-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .mol-card svg {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .mol-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .mol-obs {
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .cloze-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      line-height: 2.05;
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+    }
+
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      min-height: 36px;
+      padding: 2px 10px;
+      margin: 2px 3px;
+      border: 1.5px dashed var(--primary);
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      vertical-align: middle;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .blank-slot.is-active {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .blank-slot.is-filled {
+      border-style: solid;
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .blank-slot.is-locked-ok {
+      border-style: solid;
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      cursor: default;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .bank-chip {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .bank-chip:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .bank-chip:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* Feedback Boxes */
+    .feedback {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 0.94rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feedback.is-error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: #881337;
+    }
+
+    .feedback.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    .feedback.is-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Floating Action Button (Caderno de Apoio) */
+    .fab-notebook {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      min-height: 50px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+
+    .fab-notebook:hover {
+      background: var(--primary);
+    }
+
+    /* Modal / Bottom Sheet (Caderno de Apoio) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88dvh;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    }
+
+    @media (min-width: 600px) {
+      .modal-panel {
+        border-radius: 16px;
+        max-height: 82dvh;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--primary);
+    }
+
+    .modal-close {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px 10px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      min-height: 42px;
+      padding: 6px 4px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 0.94rem;
+    }
+
+    .modal-body ul {
+      margin: 8px 0 12px;
+      padding-left: 18px;
+    }
+
+    .modal-body li {
+      margin-bottom: 6px;
+    }
+
+    .formula-box {
+      background: var(--primary-soft);
+      border: 1px solid #b6e0ea;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-weight: 600;
+      color: #0b4f61;
+    }
+
+    /* Final Report */
+    .report-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .score-circle {
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 132px;
+    }
+
+    .score-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .score-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .readiness-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .readiness-high {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .readiness-mid {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    .readiness-low {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .meta-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .meta-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .meta-k {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .meta-v {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .diag-list {
+      margin: 8px 0 14px;
+      padding-left: 18px;
+    }
+
+    .diag-list li {
+      margin-bottom: 6px;
+    }
+
+    .tech-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin: 8px 0 12px;
+    }
+
+    .tech-table th, .tech-table td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+    }
+
+    .tech-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tech-table td.num, .tech-table th.num {
+      text-align: center;
+      width: 82px;
+    }
+
+    .verify-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .verify-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    .delivery-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .delivery-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .micro-tip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .contingency-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      font-size: 0.86rem;
+    }
+
+    .copy-fallback-area {
+      width: 100%;
+      min-height: 96px;
+      margin-top: 8px;
+      padding: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+    }
+
+    .footer-reset {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    /* Print Layout: 1 Clean A4 Page */
+    @media print {
+      @page {
+        size: A4;
+        margin: 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        min-height: auto !important;
+        font-size: 10.5pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .topbar,
+      .fab-notebook,
+      .modal-backdrop,
+      .no-print,
+      .delivery-actions,
+      .micro-tip,
+      .contingency-box,
+      .footer-reset {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 12px 14px !important;
+        margin-bottom: 10px !important;
+        break-inside: avoid;
+      }
+
+      .report-header {
+        padding-bottom: 8px !important;
+        margin-bottom: 10px !important;
+      }
+
+      .score-circle {
+        padding: 6px 12px !important;
+      }
+
+      .score-value {
+        font-size: 1.5rem !important;
+      }
+
+      .tech-table th, .tech-table td {
+        padding: 4px 7px !important;
+        font-size: 9.5pt !important;
+      }
+
+      .print-only-status {
+        display: block !important;
+        margin-top: 6px;
+        font-size: 9pt;
+        color: #475569;
+      }
+    }
+
+    .print-only-status {
+      display: none;
+    }
+  </style>
+</head>
+<body class="is-start-or-final">
+
+  <header id="topbar" class="topbar" hidden>
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div>
+          <span id="topbar-phase" class="phase-badge">Fase 1 de 4</span>
+          <span id="topbar-subtitle" class="phase-sub">· Preparo de Soluções</span>
+        </div>
+        <span id="topbar-step" class="step-counter tabular">Desafio 1 de 9</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+        <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="container" aria-live="polite"></main>
+
+  <button id="fab-notebook" class="fab-notebook" type="button" hidden aria-haspopup="dialog" aria-controls="notebook-modal">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+    </svg>
+    <span>Caderno de Apoio</span>
+  </button>
+
+  <div id="notebook-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="notebook-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="notebook-title">Caderno de Apoio — Revisão Expressa</h2>
+        <button id="notebook-close" class="modal-close" type="button" aria-label="Fechar Caderno de Apoio">&times;</button>
+      </div>
+      <div class="tabs-bar" role="tablist" aria-label="Abas do Caderno de Apoio">
+        <button class="tab-btn" type="button" role="tab" data-tab="0" aria-selected="true">1. Soluções</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="1" aria-selected="false">2. Curvas</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="2" aria-selected="false">3. Iônicos</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="3" aria-selected="false">4. Orgânicos</button>
+      </div>
+      <div id="notebook-content" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         CONFIGURAÇÃO DO PROFESSOR
+         Cole abaixo a URL "/exec" do seu Google Apps Script publicado.
+         Exemplo: 'https://script.google.com/macros/s/AKfycb.../exec'
+         IMPORTANTE: Mantenha HASH_SALT idêntico ao arquivo google_apps_script.gs.
+      ====================================================================== */
+      const CONFIG = {
+        APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxxqrp-7tiQg09Iczm-5g_jNYiOCwxx2TQv-K2FmEGIt4prd2IhBg4og1M0ZYSFmKFZ/exec',
+        HASH_SALT: 'SP-SOLUB-2026-V1',
+        STORAGE_KEY: 'oev_solubilidade_v1'
+      };
+
+      /* ======================================================================
+         1. CONTEÚDO PEDAGÓGICO (COMPETÊNCIAS, CADERNO DE APOIO E 9 DESAFIOS)
+      ====================================================================== */
+      const COMPETENCIES = [
+        {
+          id: 'calculo_proporcao',
+          label: 'Cálculo de Proporção (CS)',
+          tip: 'Revise como montar a regra de três a partir do coeficiente de solubilidade para 100 g de água.'
+        },
+        {
+          id: 'leitura_curva',
+          label: 'Leitura de Curvas de Solubilidade',
+          tip: 'Observe a posição do ponto em relação à curva (acima = supersaturada, sobre = saturada, abaixo = insaturada) e se a curva sobe (endotérmica) ou desce (exotérmica).'
+        },
+        {
+          id: 'calculo_corpo_fundo',
+          label: 'Cálculo de Corpo de Fundo / Precipitado',
+          tip: 'Calcule primeiro o limite máximo dissolvido na massa de água dada e subtraia esse limite da massa total adicionada.'
+        },
+        {
+          id: 'precipitacao_ionica',
+          label: 'Precipitação Iônica e Filtração',
+          tip: 'Consulte as exceções dos haletos (Ag⁺, Hg₂²⁺, Pb²⁺) e lembre que sólidos precipitados são separados por filtração.'
+        },
+        {
+          id: 'solubilidade_organica',
+          label: 'Solubilidade de Compostos Orgânicos',
+          tip: 'Compare a presença do grupo polar (-OH, hidrófilo) com o tamanho da cadeia carbônica apolar (hidrófoba).'
+        }
+      ];
+
+      const NOTEBOOK_TABS = [
+        {
+          title: 'Solubilidade e Soluções',
+          html: `
+            <h3>1. Coeficiente de Solubilidade (CS)</h3>
+            <p>É a <strong>massa máxima de soluto</strong> que consegue se dissolver em <strong>100 g de H<sub>2</sub>O</strong> a uma determinada temperatura.</p>
+            <ul>
+              <li><strong>Insaturada:</strong> contém <em>menos</em> soluto que o limite do CS naquela temperatura.</li>
+              <li><strong>Saturada:</strong> contém exatamente a quantidade <em>máxima</em> dissolvida (no limite do CS).</li>
+              <li><strong>Saturada com Corpo de Fundo:</strong> quando se adiciona mais soluto que o limite; o excesso fica depositado como sólido no fundo do recipiente.</li>
+              <li><strong>Supersaturada:</strong> contém <em>mais</em> soluto dissolvido que o limite (obtida por aquecimento seguido de resfriamento cuidadoso; é instável).</li>
+            </ul>
+            <div class="formula-box">
+              Dica de Proporção (Regra de Três):<br>
+              Se CS = X g / 100 g de H<sub>2</sub>O, então para M g de H<sub>2</sub>O:<br>
+              Massa máxima = (X &times; M) &divide; 100
+            </div>
+          `
+        },
+        {
+          title: 'Curvas de Solubilidade',
+          html: `
+            <h3>2. Interpretando o Gráfico</h3>
+            <ul>
+              <li><strong>Eixo Y (vertical):</strong> Solubilidade em g / 100 g de H<sub>2</sub>O.</li>
+              <li><strong>Eixo X (horizontal):</strong> Temperatura em &deg;C.</li>
+              <li><strong>Ponto sobre a curva:</strong> solução <strong>saturada</strong>.</li>
+              <li><strong>Ponto abaixo da curva:</strong> solução <strong>insaturada</strong>.</li>
+              <li><strong>Ponto acima da curva:</strong> solução <strong>supersaturada</strong> (ou saturada com corpo de fundo se houver excesso sólido).</li>
+            </ul>
+            <h3>Termoquímica da Dissolução</h3>
+            <ul>
+              <li><strong>Curva crescente</strong> (solubilidade aumenta com a temperatura): dissolução <strong>endotérmica</strong>.</li>
+              <li><strong>Curva decrescente</strong> (solubilidade diminui com a temperatura): dissolução <strong>exotérmica</strong>.</li>
+            </ul>
+            <div class="formula-box">
+              Ao resfriar uma solução: calcule quanto os gramas de água ainda conseguem dissolver na temperatura final e faça: <em>Massa precipitada = Massa inicial &minus; Limite final</em>.
+            </div>
+          `
+        },
+        {
+          title: 'Regras de Precipitação (Iônicos)',
+          html: `
+            <h3>3. Solubilidade de Sais em Água</h3>
+            <ul>
+              <li><strong>Nitratos (NO<sub>3</sub><sup>&minus;</sup>) e Acetatos (CH<sub>3</sub>COO<sup>&minus;</sup>):</strong> são <strong>sempre muito solúveis</strong> (não formam precipitados comuns).</li>
+              <li><strong>Cloretos (Cl<sup>&minus;</sup>), Brometos (Br<sup>&minus;</sup>) e Iodetos (I<sup>&minus;</sup>):</strong> são solúveis, <strong>exceto</strong> com <strong>Ag<sup>+</sup></strong>, <strong>Hg<sub>2</sub><sup>2+</sup></strong> e <strong>Pb<sup>2+</sup></strong> (formam precipitados!).</li>
+              <li><strong>Sulfatos (SO<sub>4</sub><sup>2&minus;</sup>):</strong> são solúveis, <strong>exceto</strong> com <strong>Ca<sup>2+</sup></strong>, <strong>Sr<sup>2+</sup></strong>, <strong>Ba<sup>2+</sup></strong>, <strong>Hg<sub>2</sub><sup>2+</sup></strong> e <strong>Pb<sup>2+</sup></strong>.</li>
+            </ul>
+            <div class="formula-box">
+              Separação no laboratório: para separar um precipitado sólido do líquido restante (mistura heterogênea sólido-líquido), utiliza-se a <strong>Filtração</strong>.
+            </div>
+          `
+        },
+        {
+          title: 'Compostos Orgânicos',
+          html: `
+            <h3>4. Polaridade e Cadeia Carbônica</h3>
+            <ul>
+              <li><strong>Grupos hidrófilos (polares):</strong> como hidroxila (<strong>&minus;OH</strong>), amina (<strong>&minus;NH<sub>2</sub></strong>) e carboxila (<strong>&minus;COOH</strong>), interagem fortemente com a água fazendo <strong>ligações de hidrogênio</strong> e aumentam a solubilidade em água.</li>
+              <li><strong>Grupos hidrófobos (apolares):</strong> cadeias de carbono e hidrogênio não têm afinidade pela água. Quanto maior a cadeia carbônica, <strong>menor a solubilidade em água</strong> e maior a afinidade por óleos e gorduras.</li>
+            </ul>
+            <div class="formula-box">
+              Resumo: &minus;OH puxa para a água (hidrófilo); cadeia longa de carbonos repele a água (hidrófobo).
+            </div>
+          `
+        }
+      ];
+
+      const PHASE_TITLES = {
+        1: 'Preparo de Soluções',
+        2: 'Curva de Solubilidade',
+        3: 'Mistério dos Precipitados',
+        4: 'Compostos Orgânicos'
+      };
+
+      const CHALLENGES = [
+        {
+          id: '1.1',
+          phase: 1,
+          tag: 'calculo_proporcao',
+          type: 'numeric',
+          unit: 'g de água',
+          expected: 200,
+          tolerance: 0.1,
+          narrative: 'Missão 1 — Bancada de Preparo: precisamos dissolver um lote de cloreto de potássio sem desperdiçar solvente.',
+          promptHtml: 'A 20 &deg;C, o coeficiente de solubilidade do cloreto de potássio (KCl) é de <strong>34,0 g</strong> para cada <strong>100 g de água</strong>. Qual a massa mínima de água (em gramas) necessária para dissolver totalmente <strong>68,0 g de KCl</strong> nessa temperatura?',
+          hints: [
+            'Lembre-se de que 34,0 g de KCl precisam de 100 g de água. Se você tem 68,0 g de KCl (o dobro de 34 g), de quanta água vai precisar?',
+            'Passo a passo: monte a proporção 34 g de KCl &rarr; 100 g de H<sub>2</sub>O; 68 g de KCl &rarr; m. Logo, m = (68 &times; 100) &divide; 34.'
+          ]
+        },
+        {
+          id: '1.2',
+          phase: 1,
+          tag: 'calculo_proporcao',
+          type: 'numeric',
+          unit: 'g de KCl',
+          expected: 85,
+          tolerance: 0.1,
+          narrative: 'Agora a supervisora pediu uma solução saturada usando um frasco já medido com 250 g de água.',
+          promptHtml: 'Ainda a 20 &deg;C (CS = 34 g / 100 g de H<sub>2</sub>O), você precisa preparar uma solução saturada usando exatamente <strong>250 g de água</strong>. Quantos gramas de KCl devem ser dissolvidos?',
+          hints: [
+            'Lembre-se de que o coeficiente de 34 g é válido para 100 g de água; quanto sal cabe proporcionalmente em 250 g de água?',
+            'Passo a passo: 250 g é 2,5 vezes maior que 100 g. Multiplique 34 &times; 2,5 (ou faça (34 &times; 250) &divide; 100).'
+          ]
+        },
+        {
+          id: '1.3',
+          phase: 1,
+          tag: 'calculo_corpo_fundo',
+          type: 'numeric',
+          unit: 'g de sal no fundo',
+          expected: 16,
+          tolerance: 0.1,
+          narrative: 'Um estagiário errou a pesagem na balança analítica e parte do sal não dissolveu.',
+          promptHtml: 'Um estagiário adicionou <strong>50 g de KCl</strong> em <strong>100 g de água</strong> a 20 &deg;C e agitou bem. Sabendo que o limite é <strong>34 g</strong>, quantos gramas de sal ficaram depositados no fundo do béquer (corpo de fundo)?',
+          hints: [
+            'Em 100 g de água a 20 &deg;C, apenas 34 g conseguem permanecer dissolvidos. O que passar disso vai para o fundo.',
+            'Passo a passo: massa no corpo de fundo = massa total adicionada &minus; limite de solubilidade = 50 &minus; 34.'
+          ]
+        },
+        {
+          id: '2.1',
+          phase: 2,
+          tag: 'leitura_curva',
+          type: 'curve_classification',
+          narrative: 'Missão 2 — Sala de Análise Gráfica: examine a curva de solubilidade de um sal desconhecido. Toque nos pontos azuis da curva para ler os valores exatos.',
+          promptHtml: 'Com base no gráfico acima, classifique os pontos <strong>A</strong>, <strong>B</strong> e <strong>C</strong> e identifique o comportamento térmico da dissolução:',
+          showABC: true,
+          expected: {
+            A: 'supersaturada',
+            B: 'saturada',
+            C: 'insaturada',
+            thermo: 'endotermica'
+          },
+          hints: [
+            'Compare cada ponto com a linha da curva: acima da linha há mais soluto que o limite; sobre a linha está no limite; abaixo está abaixo do limite. E repare se a curva sobe ou desce ao aumentar a temperatura.',
+            'Passo a passo: Ponto A está acima da curva (supersaturada); Ponto B está exatamente sobre a curva (saturada); Ponto C está abaixo (insaturada). Como a curva é crescente, a dissolução absorve calor (endotérmica).'
+          ]
+        },
+        {
+          id: '2.2',
+          phase: 2,
+          tag: 'calculo_corpo_fundo',
+          type: 'numeric',
+          unit: 'g de cristais',
+          expected: 50,
+          tolerance: 0.1,
+          narrative: 'Vamos testar a recristalização por resfriamento observando os pontos interativos do gráfico.',
+          promptHtml: 'Usando o gráfico interativo acima: preparamos uma solução saturada com <strong>100 g de água a 50 &deg;C</strong> (80 g de sal dissolvidos). Em seguida, resfriamos lentamente o recipiente até <strong>20 &deg;C</strong> (onde a solubilidade cai para 30 g / 100 g de água). Qual a massa de cristais (em gramas) que vai precipitar no fundo?',
+          showABC: false,
+          hints: [
+            'Toque nos pontos de 50 &deg;C e 20 &deg;C no gráfico: havia 80 g dissolvidos em 100 g de água, mas a 20 &deg;C só cabem 30 g.',
+            'Passo a passo: massa precipitada = massa dissolvida a 50 &deg;C &minus; capacidade máxima a 20 &deg;C = 80 &minus; 30.'
+          ]
+        },
+        {
+          id: '2.3',
+          phase: 2,
+          tag: 'calculo_corpo_fundo',
+          type: 'numeric',
+          unit: 'g de precipitado',
+          expected: 80,
+          tolerance: 0.1,
+          narrative: 'Cuidado redobrado agora: o volume do béquer aumentou para o dobro de água!',
+          promptHtml: 'Agora, considere o dobro de solvente: <strong>200 g de água</strong> contendo <strong>140 g de sal</strong> dissolvidos a 50 &deg;C. Ao resfriar para <strong>20 &deg;C</strong>, qual será a massa total de precipitado formada?',
+          showABC: false,
+          hints: [
+            'Atenção à massa de água! A 20 &deg;C, 100 g de água dissolvem 30 g de sal. Quanto conseguem dissolver 200 g de água?',
+            'Passo a passo: a 20 &deg;C, 200 g de água dissolvem no máximo 2 &times; 30 = 60 g de sal. Como havia 140 g na solução, precipitam 140 &minus; 60.'
+          ]
+        },
+        {
+          id: '3.1',
+          phase: 3,
+          tag: 'precipitacao_ionica',
+          type: 'ionic_experiments',
+          narrative: 'Missão 3 — Bancada de Reações Iônicas: misture as soluções nos tubos de ensaio para observar a formação de precipitado e identificar o sal insolúvel.',
+          promptHtml: 'Realize os dois testes de mistura abaixo e identifique qual sal forma o precipitado em cada caso:',
+          experiments: [
+            {
+              title: 'Mistura 1 de 2: Nitrato de Prata + Cloreto de Sódio',
+              reactantsHtml: 'AgNO<sub>3</sub> (aq) + NaCl (aq)',
+              precipitateColor: '#f8fafc',
+              precipitateStroke: '#94a3b8',
+              evidenceHtml: 'Observação experimental: formou-se um <strong>precipitado branco</strong> denso no fundo do tubo!',
+              questionHtml: 'Consultando a Aba 3 do Caderno de Apoio, qual sal formou esse precipitado branco?',
+              options: [
+                { id: 'AgCl', labelHtml: 'AgCl (Cloreto de prata)' },
+                { id: 'NaNO3', labelHtml: 'NaNO<sub>3</sub> (Nitrato de sódio)' },
+                { id: 'AgNO3', labelHtml: 'AgNO<sub>3</sub> (Nitrato de prata)' },
+                { id: 'none', labelHtml: 'Não há formação de precipitado' }
+              ],
+              expected: 'AgCl',
+              hints: [
+                'Abra a Aba 3 (Iônicos) no Caderno de Apoio: nitratos (NO<sub>3</sub><sup>&minus;</sup>) são sempre solúveis, mas cloretos (Cl<sup>&minus;</sup>) têm exceções importantes.',
+                'Passo a passo: Na<sup>+</sup> + NO<sub>3</sub><sup>&minus;</sup> permanecem solúveis. Já o Cl<sup>&minus;</sup> combinado com Ag<sup>+</sup> é insolúvel e forma o precipitado branco AgCl.'
+              ]
+            },
+            {
+              title: 'Mistura 2 de 2: Nitrato de Chumbo(II) + Iodeto de Potássio',
+              reactantsHtml: 'Pb(NO<sub>3</sub>)<sub>2</sub> (aq) + KI (aq)',
+              precipitateColor: '#facc15',
+              precipitateStroke: '#ca8a04',
+              evidenceHtml: 'Observação experimental: formou-se imediatamente um <strong>precipitado amarelo vivo</strong> no fundo do tubo!',
+              questionHtml: 'Qual sal insolúvel produziu esse precipitado amarelo?',
+              options: [
+                { id: 'PbI2', labelHtml: 'PbI<sub>2</sub> (Iodeto de chumbo II)' },
+                { id: 'KNO3', labelHtml: 'KNO<sub>3</sub> (Nitrato de potássio)' },
+                { id: 'KI', labelHtml: 'KI (Iodeto de potássio)' },
+                { id: 'none', labelHtml: 'Não há formação de precipitado' }
+              ],
+              expected: 'PbI2',
+              hints: [
+                'Veja na Aba 3: nitratos são sempre solúveis, mas iodetos (I<sup>&minus;</sup>) precipitam na presença de chumbo (Pb<sup>2+</sup>).',
+                'Passo a passo: KNO<sub>3</sub> é solúvel por conter nitrato. O íon Pb<sup>2+</sup> reage com I<sup>&minus;</sup> formando o sólido amarelo PbI<sub>2</sub>.'
+              ]
+            }
+          ]
+        },
+        {
+          id: '3.2',
+          phase: 3,
+          tag: 'precipitacao_ionica',
+          type: 'multiple_choice',
+          narrative: 'Agora você precisa recuperar o sólido formado no béquer para pesar o rendimento da reação.',
+          promptHtml: 'Ao misturar soluções de CaCl<sub>2</sub> e Na<sub>2</sub>CO<sub>3</sub>, formou-se um sólido branco de <strong>CaCO<sub>3</sub></strong> no fundo do béquer. Qual método laboratorial deve ser usado para separar esse precipitado sólido do líquido restante?',
+          options: [
+            { id: 'filtracao', labelHtml: 'Filtração' },
+            { id: 'destilacao', labelHtml: 'Destilação fracionada' },
+            { id: 'levigacao', labelHtml: 'Levigação' },
+            { id: 'sublimacao', labelHtml: 'Sublimação' }
+          ],
+          expected: 'filtracao',
+          hints: [
+            'Temos um sólido insolúvel suspenso/depositado em um líquido. Qual técnica usa um meio poroso para reter o sólido?',
+            'Passo a passo: em misturas heterogêneas sólido-líquido de laboratório, o papel de filtro retém o precipitado sólido (CaCO<sub>3</sub>) e deixa passar o líquido — isso é a Filtração.'
+          ]
+        },
+        {
+          id: '4.1',
+          phase: 4,
+          tag: 'solubilidade_organica',
+          type: 'organic_cloze',
+          narrative: 'Missão 4 (Última Etapa) — Setor de Química Orgânica: compare a estrutura do Metanol e do Octanol para concluir o relatório do laboratório.',
+          promptHtml: 'Toque nas fichas do banco de palavras para completar corretamente a explicação científica:',
+          blanks: [
+            { id: 'b1', expected: 'hidrofilo' },
+            { id: 'b2', expected: 'ligacoes' },
+            { id: 'b3', expected: 'hidrofobo' },
+            { id: 'b4', expected: 'diminuicao' }
+          ],
+          wordBank: [
+            { id: 'hidrofobo', label: 'grupo hidrófobo (cadeia carbônica)' },
+            { id: 'diminuicao', label: 'diminuição da solubilidade em água' },
+            { id: 'hidrofilo', label: 'grupo hidrófilo (-OH)' },
+            { id: 'ligacoes', label: 'ligações de hidrogênio' }
+          ],
+          hints: [
+            'Lembre-se da Aba 4: a parte polar (&minus;OH) interage com a água por um tipo específico de força intermolecular; já a cadeia longa de carbonos reduz a afinidade pela água.',
+            'Passo a passo: o metanol usa o grupo hidrófilo (&minus;OH) para fazer ligações de hidrogênio com a água. No octanol, o grande grupo hidrófobo (cadeia carbônica) domina e causa a diminuição da solubilidade em água.'
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         2. GERENCIADOR DE ESTADO & PERSISTÊNCIA SEGURA (localStorage + fallback)
+      ====================================================================== */
+      let memoryFallbackStorage = null;
+
+      function safeReadStorage(key) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          return memoryFallbackStorage ? JSON.parse(memoryFallbackStorage) : null;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        const serialized = JSON.stringify(value);
+        memoryFallbackStorage = serialized;
+        try {
+          window.localStorage.setItem(key, serialized);
+        } catch (err) {
+          // Modo anônimo ou iframe restrito: mantém em memória
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        memoryFallbackStorage = null;
+        try {
+          window.localStorage.removeItem(key);
+        } catch (err) {
+          // Ignora falha em WebView restrita
+        }
+      }
+
+      function createFreshCompetencyStats() {
+        const stats = {};
+        for (const comp of COMPETENCIES) {
+          stats[comp.id] = { errors: 0, attempts: 0 };
+        }
+        return stats;
+      }
+
+      function createInitialState() {
+        return {
+          screen: 'start', // 'start' | 'challenge' | 'final'
+          student: { name: '', className: '' },
+          currentIndex: 0,
+          startedAtMs: null,
+          completedAtIso: null,
+          elapsedSeconds: 0,
+          totalErrors: 0,
+          competencies: createFreshCompetencyStats(),
+          consecutiveErrorsOnCurrent: 0,
+          lastWrongSubmitAt: 0,
+          cooldownUntilMs: 0,
+          guessAlertCount: 0,
+          guessSignals: [],
+          notebookOpens: 0,
+          submissionId: null,
+          submission: { sent: false, sentAt: null, status: 'idle' },
+          // Estado transitório por desafio (persistido para reload sem perda)
+          draft: {
+            numericValue: '',
+            selectedOption: null,
+            curve: { A: null, B: null, C: null, thermo: null },
+            chartSelectedTemp: 50,
+            ionicStep: 0,
+            ionicMixed: [false, false],
+            ionicSolved: [false, false],
+            ionicSelected: null,
+            clozeSlots: { b1: null, b2: null, b3: null, b4: null },
+            activeBlankId: 'b1'
+          },
+          feedback: null // { kind: 'error'|'warn'|'success', title, message, showNotebookBtn }
+        };
+      }
+
+      let state = createInitialState();
+      let cooldownTimerId = null;
+      let elapsedTimerId = null;
+      let lastTickMs = null;
+
+      function persistState() {
+        safeWriteStorage(CONFIG.STORAGE_KEY, state);
+      }
+
+      /* ======================================================================
+         3. MOTOR PEDAGÓGICO: NOTA, TOLERÂNCIA, CHUTE E HASH DETERMINÍSTICO
+      ====================================================================== */
+      function calculateScoreTenths(totalErrors) {
+        return Math.max(70, 100 - totalErrors * 3);
+      }
+
+      function formatScorePTBR(tenths) {
+        return (tenths / 10).toFixed(1).replace('.', ',');
+      }
+
+      function getReadinessBadge(scoreTenths) {
+        if (scoreTenths >= 90) {
+          return {
+            label: 'Pronto para o Teste',
+            cssClass: 'readiness-high'
+          };
+        }
+        if (scoreTenths >= 76) {
+          return {
+            label: 'Bom caminho, revise os alertas',
+            cssClass: 'readiness-mid'
+          };
+        }
+        return {
+          label: 'Atenção: reforço necessário antes da prova',
+          cssClass: 'readiness-low'
+        };
+      }
+
+      function parseNumericAnswer(raw) {
+        if (typeof raw !== 'string') return { valid: false, value: null };
+        let cleaned = raw.trim().toLowerCase();
+        if (!cleaned) return { valid: false, value: null };
+        cleaned = cleaned.replace(/\s+/g, '');
+        cleaned = cleaned.replace(/(gramas|grama|gr|g|ml|ºc|°c|c)$/i, '');
+        cleaned = cleaned.replace(',', '.');
+        if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
+          return { valid: false, value: null };
+        }
+        const value = Number(cleaned);
+        if (!Number.isFinite(value)) return { valid: false, value: null };
+        return { valid: true, value };
+      }
+
+      function isNumericMatch(parsedValue, expected, tolerance) {
+        return Math.abs(parsedValue - expected) <= tolerance;
+      }
+
+      function evaluateGuessDetector(currentState, nowMs, challengeId) {
+        const isThirdConsecutiveError =
+          currentState.consecutiveErrorsOnCurrent >= 3 &&
+          currentState.consecutiveErrorsOnCurrent % 3 === 0;
+        const isTooFastConsecutive =
+          currentState.lastWrongSubmitAt > 0 &&
+          (nowMs - currentState.lastWrongSubmitAt) < 3000;
+
+        if (isThirdConsecutiveError || isTooFastConsecutive) {
+          const reason = isThirdConsecutiveError ? '3_erros_seguidos' : 'envio_rapido_menos_3s';
+          return {
+            triggered: true,
+            reason,
+            cooldownUntilMs: nowMs + 5000,
+            challengeId
+          };
+        }
+        return { triggered: false };
+      }
+
+      function computeVerificationCode(params) {
+        const normName = String(params.name || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        const normClass = String(params.className || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        const scoreCanonical = (params.scoreTenths / 10).toFixed(1);
+        const tagOrder = [
+          'calculo_proporcao',
+          'leitura_curva',
+          'calculo_corpo_fundo',
+          'precipitacao_ionica',
+          'solubilidade_organica'
+        ];
+        const tagCounts = tagOrder
+          .map((id) => String((params.competencies[id] && params.competencies[id].errors) || 0))
+          .join('-');
+        const guessFlag = params.guessAlertCount > 0 ? '1' : '0';
+        const canonical = [
+          CONFIG.HASH_SALT,
+          normName,
+          normClass,
+          scoreCanonical,
+          String(params.totalErrors),
+          tagCounts,
+          guessFlag
+        ].join('|');
+
+        let hash = 0x811c9dc5;
+        for (let i = 0; i < canonical.length; i++) {
+          hash ^= canonical.charCodeAt(i);
+          hash = Math.imul(hash, 0x01000193);
+        }
+        const hex = (hash >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+        return `SP-${params.scoreTenths}-${hex}`;
+      }
+
+      function formatDuration(seconds) {
+        const total = Math.max(0, Math.floor(seconds));
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function formatDateTimeBR(isoString) {
+        if (!isoString) return '-';
+        try {
+          const d = new Date(isoString);
+          return d.toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (err) {
+          return isoString;
+        }
+      }
+
+      function generateSubmissionId() {
+        const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+        return `OEV-${Date.now().toString(36).toUpperCase()}-${rand}`;
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ======================================================================
+         4. COMPONENTES VISUAIS SVG (CURVA, TUBOS DE ENSAIO, ORGÂNICOS)
+      ====================================================================== */
+      function renderSolubilityChartSVG(showABC, selectedTemp) {
+        // Coordenadas: gráfico X de 54 a 336 (0 a 80 °C), Y de 210 a 22 (0 a 130 g)
+        const mapX = (temp) => 54 + (temp / 80) * 282;
+        const mapY = (sol) => 210 - (sol / 130) * 188;
+
+        // Pontos exatos: (20,30), (38,60), (50,80), (70,110)
+        const curvePoints = [
+          [5, 10],
+          [20, 30],
+          [38, 60],
+          [50, 80],
+          [70, 110],
+          [78, 122]
+        ].map(([t, s]) => `${mapX(t).toFixed(1)},${mapY(s).toFixed(1)}`).join(' ');
+
+        const refPoints = [
+          { temp: 20, sol: 30 },
+          { temp: 50, sol: 80 },
+          { temp: 70, sol: 110 }
+        ];
+
+        const yTicks = [0, 30, 60, 80, 110, 130];
+        const xTicks = [0, 20, 50, 70, 80];
+
+        let gridSvg = '';
+        for (const yVal of yTicks) {
+          const py = mapY(yVal).toFixed(1);
+          gridSvg += `<line x1="54" y1="${py}" x2="336" y2="${py}" stroke="#e2e8f0" stroke-width="1" />`;
+          gridSvg += `<text x="48" y="${(Number(py) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#475569">${yVal}</text>`;
+        }
+        for (const xVal of xTicks) {
+          const px = mapX(xVal).toFixed(1);
+          gridSvg += `<line x1="${px}" y1="22" x2="${px}" y2="210" stroke="#e2e8f0" stroke-width="1" />`;
+          gridSvg += `<text x="${px}" y="226" text-anchor="middle" font-size="10.5" fill="#475569">${xVal}°C</text>`;
+        }
+
+        let refsSvg = '';
+        for (const pt of refPoints) {
+          const cx = mapX(pt.temp).toFixed(1);
+          const cy = mapY(pt.sol).toFixed(1);
+          const isSelected = selectedTemp === pt.temp;
+          refsSvg += `
+            <g class="chart-point-hit" data-chart-temp="${pt.temp}" role="button" tabindex="0" aria-label="Ponto ${pt.temp} graus Celsius, ${pt.sol} gramas por 100 gramas de água">
+              <line x1="${cx}" y1="${cy}" x2="${cx}" y2="210" stroke="${isSelected ? '#0f6277' : '#cbd5e1'}" stroke-dasharray="3 3" stroke-width="${isSelected ? '1.6' : '1'}" />
+              <line x1="54" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${isSelected ? '#0f6277' : '#cbd5e1'}" stroke-dasharray="3 3" stroke-width="${isSelected ? '1.6' : '1'}" />
+              <circle cx="${cx}" cy="${cy}" r="20" fill="transparent" />
+              ${isSelected ? `<circle cx="${cx}" cy="${cy}" r="9" fill="#0f6277" fill-opacity="0.18" />` : ''}
+              <circle cx="${cx}" cy="${cy}" r="5.5" fill="${isSelected ? '#0f6277' : '#ffffff'}" stroke="#0f6277" stroke-width="2.5" />
+            </g>
+          `;
+        }
+
+        let abcSvg = '';
+        if (showABC) {
+          const abcMarkers = [
+            { label: 'A', temp: 30, sol: 95, color: '#be123c' },
+            { label: 'B', temp: 38, sol: 60, color: '#b45309' },
+            { label: 'C', temp: 60, sol: 35, color: '#7c3aed' }
+          ];
+          for (const m of abcMarkers) {
+            const mx = mapX(m.temp).toFixed(1);
+            const my = mapY(m.sol).toFixed(1);
+            abcSvg += `
+              <g>
+                <circle cx="${mx}" cy="${my}" r="9" fill="${m.color}" stroke="#ffffff" stroke-width="2" />
+                <text x="${mx}" y="${(Number(my) + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${m.label}</text>
+              </g>
+            `;
+          }
+        }
+
+        const activePt = refPoints.find((p) => p.temp === selectedTemp) || refPoints[1];
+
+        return `
+          <div class="chart-box">
+            <svg viewBox="0 0 360 250" aria-label="Curva de solubilidade interativa">
+              ${gridSvg}
+              <!-- Eixos -->
+              <line x1="54" y1="22" x2="54" y2="210" stroke="#334155" stroke-width="2" />
+              <line x1="54" y1="210" x2="338" y2="210" stroke="#334155" stroke-width="2" />
+              <!-- Títulos dos Eixos -->
+              <text x="196" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Temperatura (°C)</text>
+              <text x="15" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b" transform="rotate(-90 15 116)">Solubilidade (g / 100 g H₂O)</text>
+              <!-- Curva -->
+              <polyline points="${curvePoints}" fill="none" stroke="#0f6277" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              ${refsSvg}
+              ${abcSvg}
+            </svg>
+            <div class="chart-readout" id="chart-readout">
+              Leitura selecionada: a <strong>${activePt.temp} &deg;C</strong>, solubilidade = <strong>${activePt.sol} g / 100 g de H<sub>2</sub>O</strong> (toque nos outros pontos da curva para comparar)
+            </div>
+          </div>
+        `;
+      }
+
+      function renderIonicTubesSVG(experiment, isMixed) {
+        if (!isMixed) {
+          return `
+            <svg viewBox="0 0 320 150" aria-label="Dois tubos de ensaio antes da mistura">
+              <!-- Tubo 1 -->
+              <g transform="translate(65,18)">
+                <rect x="0" y="0" width="44" height="96" rx="22" fill="#ffffff" stroke="#64748b" stroke-width="2.5" />
+                <path d="M2 46 H42 V74 A20 20 0 0 1 2 74 Z" fill="#dbeafe" fill-opacity="0.7" />
+                <ellipse cx="22" cy="46" rx="20" ry="4" fill="#bfdbfe" />
+                <text x="22" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Solução 1</text>
+              </g>
+              <!-- Sinal + -->
+              <text x="160" y="74" text-anchor="middle" font-size="24" font-weight="800" fill="#0f6277">+</text>
+              <!-- Tubo 2 -->
+              <g transform="translate(210,18)">
+                <rect x="0" y="0" width="44" height="96" rx="22" fill="#ffffff" stroke="#64748b" stroke-width="2.5" />
+                <path d="M2 46 H42 V74 A20 20 0 0 1 2 74 Z" fill="#dbeafe" fill-opacity="0.7" />
+                <ellipse cx="22" cy="46" rx="20" ry="4" fill="#bfdbfe" />
+                <text x="22" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Solução 2</text>
+              </g>
+            </svg>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 320 155" aria-label="Béquer após a mistura mostrando precipitado no fundo">
+            <g transform="translate(110,16)">
+              <!-- Béquer -->
+              <path d="M10 8 V102 A12 12 0 0 0 22 114 H78 A12 12 0 0 0 90 102 V8" fill="#ffffff" stroke="#475569" stroke-width="2.8" stroke-linecap="round" />
+              <line x1="6" y1="8" x2="94" y2="8" stroke="#475569" stroke-width="2.8" stroke-linecap="round" />
+              <!-- Líquido sobrenadante -->
+              <path d="M12 42 H88 V100 A10 10 0 0 1 78 110 H22 A10 10 0 0 1 12 100 Z" fill="#e0f2fe" fill-opacity="0.78" />
+              <!-- Precipitado depositado -->
+              <path class="precipitate-anim" d="M13 89 Q30 83 50 88 Q70 93 87 88 V100 A10 10 0 0 1 78 110 H22 A10 10 0 0 1 13 100 Z" fill="${experiment.precipitateColor}" stroke="${experiment.precipitateStroke}" stroke-width="1.5" />
+              <circle cx="32" cy="98" r="2.2" fill="${experiment.precipitateStroke}" fill-opacity="0.55" />
+              <circle cx="52" cy="96" r="2.6" fill="${experiment.precipitateStroke}" fill-opacity="0.55" />
+              <circle cx="69" cy="99" r="2" fill="${experiment.precipitateStroke}" fill-opacity="0.55" />
+              <text x="50" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f6277">Mistura concluída</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      function renderMoleculesComparisonSVG() {
+        const methanolSvg = `
+          <svg viewBox="0 0 220 96" aria-label="Estrutura simplificada do Metanol">
+            <rect x="6" y="6" width="208" height="84" rx="10" fill="#ffffff" stroke="#dbe4ee" />
+            <text x="46" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">CH₃</text>
+            <line x1="68" y1="49" x2="108" y2="49" stroke="#334155" stroke-width="2.5" />
+            <rect x="112" y="31" width="58" height="36" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="141" y="54" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">−OH</text>
+          </svg>
+        `;
+
+        const octanolSvg = `
+          <svg viewBox="0 0 260 96" aria-label="Estrutura simplificada do Octanol com cadeia longa">
+            <rect x="4" y="6" width="252" height="84" rx="10" fill="#ffffff" stroke="#dbe4ee" />
+            <!-- Cadeia carbônica longa de 8 carbonos em zigue-zague -->
+            <polyline points="20,58 38,38 56,58 74,38 92,58 110,38 128,58 146,38 164,58 190,48" fill="none" stroke="#475569" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="86" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">8 carbonos (cadeia longa)</text>
+            <rect x="192" y="30" width="52" height="36" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="218" y="53" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0369a1">−OH</text>
+          </svg>
+        `;
+
+        return `
+          <div class="molecules-grid">
+            <div class="mol-card">
+              ${methanolSvg}
+              <div class="mol-title">Metanol (CH<sub>3</sub>OH)</div>
+              <div class="mol-obs">Muito solúvel em água</div>
+            </div>
+            <div class="mol-card">
+              ${octanolSvg}
+              <div class="mol-title">Octanol (C<sub>8</sub>H<sub>17</sub>OH)</div>
+              <div class="mol-obs">Pouco solúvel em água</div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         5. RENDERIZAÇÃO DAS TELAS E INTERAÇÕES
+      ====================================================================== */
+      const appEl = document.getElementById('app');
+      const topbarEl = document.getElementById('topbar');
+      const topbarPhaseEl = document.getElementById('topbar-phase');
+      const topbarSubtitleEl = document.getElementById('topbar-subtitle');
+      const topbarStepEl = document.getElementById('topbar-step');
+      const progressFillEl = document.getElementById('progress-fill');
+      const progressRoleEl = document.getElementById('progress-bar-role');
+      const fabBtn = document.getElementById('fab-notebook');
+      const modalEl = document.getElementById('notebook-modal');
+      const modalCloseBtn = document.getElementById('notebook-close');
+      const modalContentEl = document.getElementById('notebook-content');
+
+      function updateChromeVisibility() {
+        const isChallenge = state.screen === 'challenge';
+        topbarEl.hidden = !isChallenge;
+        fabBtn.hidden = !isChallenge;
+        document.body.classList.toggle('is-start-or-final', !isChallenge);
+
+        if (isChallenge) {
+          const ch = CHALLENGES[state.currentIndex];
+          const pct = Math.round((state.currentIndex / CHALLENGES.length) * 100);
+          topbarPhaseEl.textContent = `Fase ${ch.phase} de 4`;
+          topbarSubtitleEl.textContent = `· ${PHASE_TITLES[ch.phase]}`;
+          topbarStepEl.textContent = `Desafio ${state.currentIndex + 1} de ${CHALLENGES.length}`;
+          progressFillEl.style.width = `${pct}%`;
+          progressRoleEl.setAttribute('aria-valuenow', String(pct));
+        }
+      }
+
+      function renderStartScreen() {
+        const saved = safeReadStorage(CONFIG.STORAGE_KEY);
+        let resumeHtml = '';
+        if (saved && saved.screen === 'challenge' && saved.student && saved.student.name) {
+          const savedPhase = CHALLENGES[saved.currentIndex] ? CHALLENGES[saved.currentIndex].phase : 1;
+          resumeHtml = `
+            <div class="resume-banner">
+              <h3>Sessão em andamento encontrada</h3>
+              <p><strong>${escapeHtml(saved.student.name)}</strong> (${escapeHtml(saved.student.className)}) &mdash; Fase ${savedPhase} de 4 (Desafio ${(saved.currentIndex || 0) + 1} de ${CHALLENGES.length}).</p>
+              <div class="btn-row">
+                <button id="btn-resume" type="button" class="btn btn-primary">Continuar de onde parei</button>
+                <button id="btn-restart-from-banner" type="button" class="btn btn-ghost">Iniciar novo treino</button>
+              </div>
+            </div>
+          `;
+        }
+
+        appEl.innerHTML = `
+          ${resumeHtml}
+          <section class="card">
+            <span class="hero-tag">Química &bull; Missão no Laboratório</span>
+            <h1>Operação Laboratório: Desafio da Solubilidade</h1>
+            <p class="muted">Revisão ativa em 4 fases para treinar cálculos de solubilidade, interpretação de curvas, precipitação iônica e solubilidade de compostos orgânicos.</p>
+
+            <div class="info-box">
+              <strong>Como funciona sua nota de treino:</strong>
+              <ul>
+                <li>Você começa com <strong>10,0 pontos</strong>. Cada erro desconta <strong>0,3 ponto</strong>.</li>
+                <li>Concluindo todas as 4 fases, sua nota mínima garantida é <strong>7,0</strong>!</li>
+                <li>Errar faz parte da aprendizagem: se travar, o sistema libera dicas guiadas.</li>
+                <li>Consultar o <strong>Caderno de Apoio</strong> é livre e ajuda a manter sua nota alta.</li>
+              </ul>
+            </div>
+
+            <form id="start-form" novalidate>
+              <div class="field">
+                <label for="student-name">Nome completo</label>
+                <input id="student-name" class="text-input" type="text" placeholder="Ex.: Maria Clara Silva" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="student-class">Turma</label>
+                <input id="student-class" class="text-input" type="text" placeholder="Ex.: 2º Ano A" required>
+              </div>
+              <div id="start-error" class="feedback is-error" hidden></div>
+              <button type="submit" class="btn btn-primary btn-block" style="margin-top: 12px;">
+                Iniciar Missão no Laboratório
+              </button>
+            </form>
+          </section>
+        `;
+
+        if (resumeHtml) {
+          document.getElementById('btn-resume').addEventListener('click', () => {
+            state = saved;
+            startElapsedTimer();
+            render();
+          });
+          document.getElementById('btn-restart-from-banner').addEventListener('click', () => {
+            if (window.confirm('Deseja apagar o progresso salvo e iniciar um novo treino do zero?')) {
+              safeRemoveStorage(CONFIG.STORAGE_KEY);
+              state = createInitialState();
+              render();
+            }
+          });
+        }
+
+        const form = document.getElementById('start-form');
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('student-name').value.trim();
+          const classInput = document.getElementById('student-class').value.trim();
+          const errBox = document.getElementById('start-error');
+
+          if (nameInput.length < 3 || classInput.length < 1) {
+            errBox.hidden = false;
+            errBox.innerHTML = '<div class="feedback-title">Preencha sua identificação</div>Informe seu nome completo (mínimo 3 letras) e sua turma antes de começar.';
+            return;
+          }
+
+          state = createInitialState();
+          state.screen = 'challenge';
+          state.student = { name: nameInput, className: classInput };
+          state.startedAtMs = Date.now();
+          persistState();
+          startElapsedTimer();
+          render();
+        });
+      }
+
+      function getCooldownRemainingSec() {
+        const diff = state.cooldownUntilMs - Date.now();
+        return diff > 0 ? Math.ceil(diff / 1000) : 0;
+      }
+
+      function renderFeedbackBox() {
+        if (!state.feedback) return '';
+        const fb = state.feedback;
+        const cls = fb.kind === 'success' ? 'is-success' : fb.kind === 'warn' ? 'is-warn' : 'is-error';
+        return `
+          <div class="feedback ${cls}" role="status">
+            <div class="feedback-title">${escapeHtml(fb.title)}</div>
+            <div>${fb.message}</div>
+            ${fb.showNotebookBtn ? `
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-secondary" data-open-notebook="true">Abrir Caderno de Apoio</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderChallengeScreen() {
+        const ch = CHALLENGES[state.currentIndex];
+        const cooldownSec = getCooldownRemainingSec();
+        let bodyHtml = '';
+
+        if (ch.type === 'numeric') {
+          bodyHtml = `
+            <div class="numeric-input-wrap">
+              <input
+                id="answer-numeric"
+                class="text-input tabular"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Digite o valor"
+                value="${escapeHtml(state.draft.numericValue || '')}"
+                aria-label="Resposta numérica"
+              >
+              <span class="unit-chip">${ch.unit}</span>
+            </div>
+            <button id="btn-submit-challenge" type="button" class="btn btn-primary btn-block" ${cooldownSec > 0 ? 'disabled' : ''}>
+              ${cooldownSec > 0 ? `Aguarde ${cooldownSec}s para tentar novamente` : 'Verificar resposta'}
+            </button>
+          `;
+        } else if (ch.type === 'curve_classification') {
+          const curveDraft = state.draft.curve || {};
+          const lockedMap = state.draft.curveLocked || {};
+          const points = [
+            { key: 'A', label: 'Ponto A (acima da curva)' },
+            { key: 'B', label: 'Ponto B (sobre a curva)' },
+            { key: 'C', label: 'Ponto C (abaixo da curva)' }
+          ];
+          const classOptions = [
+            { val: 'insaturada', label: 'Insaturada' },
+            { val: 'saturada', label: 'Saturada' },
+            { val: 'supersaturada', label: 'Supersaturada' }
+          ];
+
+          bodyHtml = `
+            ${renderSolubilityChartSVG(true, state.draft.chartSelectedTemp)}
+            ${points.map((pt) => {
+              const isLocked = Boolean(lockedMap[pt.key]);
+              return `
+                <div class="subq-group ${isLocked ? 'is-locked-ok' : ''}">
+                  <div class="subq-label">
+                    <span>${pt.label}</span>
+                    ${isLocked ? '<span>&#10003; Correto</span>' : ''}
+                  </div>
+                  <div class="seg-row">
+                    ${classOptions.map((opt) => `
+                      <button
+                        type="button"
+                        class="seg-btn ${curveDraft[pt.key] === opt.val ? 'is-selected' : ''}"
+                        data-curve-key="${pt.key}"
+                        data-curve-val="${opt.val}"
+                        ${isLocked ? 'disabled' : ''}
+                      >${opt.label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            <div class="subq-group ${lockedMap.thermo ? 'is-locked-ok' : ''}">
+              <div class="subq-label">
+                <span>A curva crescente indica dissolução:</span>
+                ${lockedMap.thermo ? '<span>&#10003; Correto</span>' : ''}
+              </div>
+              <div class="seg-row two-items">
+                <button type="button" class="seg-btn ${curveDraft.thermo === 'endotermica' ? 'is-selected' : ''}" data-curve-key="thermo" data-curve-val="endotermica" ${lockedMap.thermo ? 'disabled' : ''}>Endotérmica</button>
+                <button type="button" class="seg-btn ${curveDraft.thermo === 'exotermica' ? 'is-selected' : ''}" data-curve-key="thermo" data-curve-val="exotermica" ${lockedMap.thermo ? 'disabled' : ''}>Exotérmica</button>
+              </div>
+            </div>
+            <button id="btn-submit-challenge" type="button" class="btn btn-primary btn-block" ${cooldownSec > 0 ? 'disabled' : ''}>
+              ${cooldownSec > 0 ? `Aguarde ${cooldownSec}s para tentar novamente` : 'Verificar classificação'}
+            </button>
+          `;
+        } else if (ch.type === 'ionic_experiments') {
+          const stepIdx = state.draft.ionicStep || 0;
+          const exp = ch.experiments[stepIdx];
+          const isMixed = Boolean(state.draft.ionicMixed && state.draft.ionicMixed[stepIdx]);
+
+          bodyHtml = `
+            <div class="subq-group" style="background:#ffffff;">
+              <div class="subq-label"><span>${exp.title}</span></div>
+              <p style="font-weight:700; color: var(--primary); margin-bottom:10px;">Reagentes: ${exp.reactantsHtml}</p>
+              <div class="lab-stage">
+                ${renderIonicTubesSVG(exp, isMixed)}
+                ${!isMixed
+                  ? `<button id="btn-mix-tubes" type="button" class="btn btn-secondary">Misturar tubos de ensaio</button>`
+                  : `<div class="lab-evidence">${exp.evidenceHtml}</div>`
+                }
+              </div>
+              ${isMixed ? `
+                <p class="question-text">${exp.questionHtml}</p>
+                <div class="options-grid">
+                  ${exp.options.map((opt) => `
+                    <button
+                      type="button"
+                      class="option-btn ${state.draft.ionicSelected === opt.id ? 'is-selected' : ''}"
+                      data-ionic-opt="${opt.id}"
+                    >
+                      <span>${opt.labelHtml}</span>
+                    </button>
+                  `).join('')}
+                </div>
+                <button id="btn-submit-challenge" type="button" class="btn btn-primary btn-block" ${cooldownSec > 0 ? 'disabled' : ''}>
+                  ${cooldownSec > 0 ? `Aguarde ${cooldownSec}s para tentar novamente` : 'Confirmar precipitado'}
+                </button>
+              ` : `
+                <p class="muted" style="font-size:0.9rem; margin:0;">Clique em <strong>Misturar tubos de ensaio</strong> para observar a reação antes de responder.</p>
+              `}
+            </div>
+          `;
+        } else if (ch.type === 'multiple_choice') {
+          bodyHtml = `
+            <div class="options-grid two-col">
+              ${ch.options.map((opt) => `
+                <button
+                  type="button"
+                  class="option-btn ${state.draft.selectedOption === opt.id ? 'is-selected' : ''}"
+                  data-mc-opt="${opt.id}"
+                >
+                  <span>${opt.labelHtml}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button id="btn-submit-challenge" type="button" class="btn btn-primary btn-block" ${cooldownSec > 0 ? 'disabled' : ''}>
+              ${cooldownSec > 0 ? `Aguarde ${cooldownSec}s para tentar novamente` : 'Verificar resposta'}
+            </button>
+          `;
+        } else if (ch.type === 'organic_cloze') {
+          const slots = state.draft.clozeSlots || {};
+          const lockedSlots = state.draft.clozeLocked || {};
+          const activeBlankId = state.draft.activeBlankId || 'b1';
+
+          const getWordLabel = (wordId) => {
+            const found = ch.wordBank.find((w) => w.id === wordId);
+            return found ? found.label : '';
+          };
+
+          const renderSlot = (blankId, numLabel) => {
+            const filledWordId = slots[blankId];
+            const isLocked = Boolean(lockedSlots[blankId]);
+            const isActive = !isLocked && activeBlankId === blankId;
+            const classes = [
+              'blank-slot',
+              filledWordId ? 'is-filled' : '',
+              isActive ? 'is-active' : '',
+              isLocked ? 'is-locked-ok' : ''
+            ].filter(Boolean).join(' ');
+
+            return `<button type="button" class="${classes}" data-blank-id="${blankId}" ${isLocked ? 'disabled' : ''}>${filledWordId ? escapeHtml(getWordLabel(filledWordId)) : `[ Lacuna ${numLabel} ]`}</button>`;
+          };
+
+          const usedWordIds = new Set(Object.values(slots).filter(Boolean));
+
+          bodyHtml = `
+            ${renderMoleculesComparisonSVG()}
+            <div class="cloze-box">
+              O metanol dissolve-se muito bem em água porque possui um ${renderSlot('b1', 1)} capaz de formar ${renderSlot('b2', 2)} com as moléculas de água. Já no octanol, o grande ${renderSlot('b3', 3)} predomina na estrutura, provocando a ${renderSlot('b4', 4)}.
+            </div>
+            <p class="muted" style="font-size:0.85rem; margin-bottom:8px;">Banco de palavras (toque para preencher a lacuna selecionada; toque em uma lacuna preenchida para removê-la):</p>
+            <div class="word-bank">
+              ${ch.wordBank.map((w) => `
+                <button type="button" class="bank-chip" data-bank-word="${w.id}" ${usedWordIds.has(w.id) ? 'disabled' : ''}>
+                  ${escapeHtml(w.label)}
+                </button>
+              `).join('')}
+            </div>
+            <div class="btn-row" style="margin-bottom:12px;">
+              <button id="btn-clear-cloze" type="button" class="btn btn-ghost">Limpar lacunas livres</button>
+            </div>
+            <button id="btn-submit-challenge" type="button" class="btn btn-primary btn-block" ${cooldownSec > 0 ? 'disabled' : ''}>
+              ${cooldownSec > 0 ? `Aguarde ${cooldownSec}s para tentar novamente` : 'Concluir Missão 4'}
+            </button>
+          `;
+        }
+
+        // Fase 2 desafios 2.2 e 2.3 também mostram o gráfico interativo acima do input numérico
+        let extraChartHtml = '';
+        if (ch.phase === 2 && ch.type === 'numeric') {
+          extraChartHtml = renderSolubilityChartSVG(false, state.draft.chartSelectedTemp);
+        }
+
+        appEl.innerHTML = `
+          <section class="card">
+            <span class="challenge-pill">Desafio ${ch.id}</span>
+            <div class="narrative-note">${ch.narrative}</div>
+            ${extraChartHtml}
+            <p class="question-text">${ch.promptHtml}</p>
+            ${bodyHtml}
+            ${renderFeedbackBox()}
+          </section>
+        `;
+
+        bindChallengeEvents(ch);
+      }
+
+      function bindChallengeEvents(ch) {
+        // Gráfico SVG interativo (Fase 2)
+        document.querySelectorAll('[data-chart-temp]').forEach((el) => {
+          const selectTemp = () => {
+            state.draft.chartSelectedTemp = Number(el.getAttribute('data-chart-temp'));
+            persistState();
+            render();
+          };
+          el.addEventListener('click', selectTemp);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectTemp();
+            }
+          });
+        });
+
+        // Botão de abrir Caderno dentro de feedback
+        const openNbBtn = document.querySelector('[data-open-notebook="true"]');
+        if (openNbBtn) {
+          openNbBtn.addEventListener('click', () => openNotebookModal(ch.phase - 1));
+        }
+
+        if (ch.type === 'numeric') {
+          const numInput = document.getElementById('answer-numeric');
+          numInput.addEventListener('input', () => {
+            state.draft.numericValue = numInput.value;
+            persistState();
+          });
+          numInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (getCooldownRemainingSec() === 0) handleSubmit(ch);
+            }
+          });
+        }
+
+        if (ch.type === 'curve_classification') {
+          document.querySelectorAll('[data-curve-key]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const k = btn.getAttribute('data-curve-key');
+              const v = btn.getAttribute('data-curve-val');
+              if (!state.draft.curve) state.draft.curve = {};
+              state.draft.curve[k] = v;
+              persistState();
+              render();
+            });
+          });
+        }
+
+        if (ch.type === 'ionic_experiments') {
+          const mixBtn = document.getElementById('btn-mix-tubes');
+          if (mixBtn) {
+            mixBtn.addEventListener('click', () => {
+              const stepIdx = state.draft.ionicStep || 0;
+              if (!state.draft.ionicMixed) state.draft.ionicMixed = [false, false];
+              state.draft.ionicMixed[stepIdx] = true;
+              state.feedback = null;
+              persistState();
+              render();
+            });
+          }
+          document.querySelectorAll('[data-ionic-opt]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.draft.ionicSelected = btn.getAttribute('data-ionic-opt');
+              persistState();
+              render();
+            });
+          });
+        }
+
+        if (ch.type === 'multiple_choice') {
+          document.querySelectorAll('[data-mc-opt]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.draft.selectedOption = btn.getAttribute('data-mc-opt');
+              persistState();
+              render();
+            });
+          });
+        }
+
+        if (ch.type === 'organic_cloze') {
+          document.querySelectorAll('[data-blank-id]').forEach((slotBtn) => {
+            slotBtn.addEventListener('click', () => {
+              const bId = slotBtn.getAttribute('data-blank-id');
+              if (state.draft.clozeSlots && state.draft.clozeSlots[bId]) {
+                state.draft.clozeSlots[bId] = null;
+              }
+              state.draft.activeBlankId = bId;
+              persistState();
+              render();
+            });
+          });
+
+          document.querySelectorAll('[data-bank-word]').forEach((chipBtn) => {
+            chipBtn.addEventListener('click', () => {
+              const wordId = chipBtn.getAttribute('data-bank-word');
+              if (!state.draft.clozeSlots) state.draft.clozeSlots = { b1: null, b2: null, b3: null, b4: null };
+              const locked = state.draft.clozeLocked || {};
+              const order = ['b1', 'b2', 'b3', 'b4'];
+              let targetBlank = state.draft.activeBlankId;
+              if (!targetBlank || locked[targetBlank] || state.draft.clozeSlots[targetBlank]) {
+                targetBlank = order.find((id) => !locked[id] && !state.draft.clozeSlots[id]) || null;
+              }
+              if (!targetBlank) return;
+              state.draft.clozeSlots[targetBlank] = wordId;
+              const nextEmpty = order.find((id) => !locked[id] && !state.draft.clozeSlots[id]);
+              if (nextEmpty) state.draft.activeBlankId = nextEmpty;
+              persistState();
+              render();
+            });
+          });
+
+          const clearBtn = document.getElementById('btn-clear-cloze');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              const locked = state.draft.clozeLocked || {};
+              for (const id of ['b1', 'b2', 'b3', 'b4']) {
+                if (!locked[id]) state.draft.clozeSlots[id] = null;
+              }
+              state.draft.activeBlankId = ['b1', 'b2', 'b3', 'b4'].find((id) => !locked[id]) || 'b1';
+              persistState();
+              render();
+            });
+          }
+        }
+
+        const submitBtn = document.getElementById('btn-submit-challenge');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => {
+            if (getCooldownRemainingSec() > 0) return;
+            handleSubmit(ch);
+          });
+        }
+      }
+
+      /* ======================================================================
+         6. VALIDAÇÃO DOS DESAFIOS, ERROS CONSTRUTIVOS E AVANÇO DE FASE
+      ====================================================================== */
+      function recordWrongAttempt(ch, hintLevel1, hintLevel2) {
+        const now = Date.now();
+        state.totalErrors += 1;
+        state.competencies[ch.tag].errors += 1;
+        state.consecutiveErrorsOnCurrent += 1;
+
+        const guessCheck = evaluateGuessDetector(state, now, ch.id);
+        state.lastWrongSubmitAt = now;
+
+        const hintText = state.consecutiveErrorsOnCurrent === 1 ? hintLevel1 : hintLevel2;
+
+        if (guessCheck.triggered) {
+          state.guessAlertCount += 1;
+          state.guessSignals.push({
+            challengeId: ch.id,
+            reason: guessCheck.reason,
+            at: new Date(now).toISOString()
+          });
+          state.cooldownUntilMs = guessCheck.cooldownUntilMs;
+          state.feedback = {
+            kind: 'warn',
+            title: 'Calma! Parece que você está chutando.',
+            message: `Abra o Caderno de Apoio antes de tentar novamente. O botão de envio ficará bloqueado por 5 segundos.<br><br><strong>Dica para destravar:</strong> ${hintText}`,
+            showNotebookBtn: true
+          };
+          startCooldownTicker();
+        } else {
+          state.feedback = {
+            kind: 'error',
+            title: state.consecutiveErrorsOnCurrent === 1 ? 'Quase lá! Vamos ajustar o raciocínio:' : 'Lembrete passo a passo:',
+            message: hintText,
+            showNotebookBtn: state.consecutiveErrorsOnCurrent >= 2
+          };
+        }
+        persistState();
+        render();
+      }
+
+      function advanceFromChallenge() {
+        state.consecutiveErrorsOnCurrent = 0;
+        state.lastWrongSubmitAt = 0;
+        state.cooldownUntilMs = 0;
+        state.feedback = null;
+
+        if (state.currentIndex + 1 < CHALLENGES.length) {
+          state.currentIndex += 1;
+          state.draft = {
+            numericValue: '',
+            selectedOption: null,
+            curve: { A: null, B: null, C: null, thermo: null },
+            curveLocked: {},
+            chartSelectedTemp: 50,
+            ionicStep: 0,
+            ionicMixed: [false, false],
+            ionicSolved: [false, false],
+            ionicSelected: null,
+            clozeSlots: { b1: null, b2: null, b3: null, b4: null },
+            clozeLocked: {},
+            activeBlankId: 'b1'
+          };
+        } else {
+          state.screen = 'final';
+          state.completedAtIso = new Date().toISOString();
+          state.submissionId = state.submissionId || generateSubmissionId();
+          stopElapsedTimer();
+        }
+        persistState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function handleSubmit(ch) {
+        if (ch.type === 'numeric') {
+          const parsed = parseNumericAnswer(state.draft.numericValue || '');
+          if (!parsed.valid) {
+            state.feedback = {
+              kind: 'warn',
+              title: 'Digite um número válido',
+              message: 'Preencha o campo com um número (por exemplo: <code>150</code> ou <code>42,5</code>). Esta verificação não descontou pontos.',
+              showNotebookBtn: false
+            };
+            persistState();
+            render();
+            return;
+          }
+          state.competencies[ch.tag].attempts += 1;
+          if (isNumericMatch(parsed.value, ch.expected, ch.tolerance)) {
+            advanceFromChallenge();
+          } else {
+            recordWrongAttempt(ch, ch.hints[0], ch.hints[1]);
+          }
+          return;
+        }
+
+        if (ch.type === 'curve_classification') {
+          const d = state.draft.curve || {};
+          if (!d.A || !d.B || !d.C || !d.thermo) {
+            state.feedback = {
+              kind: 'warn',
+              title: 'Seleção incompleta',
+              message: 'Classifique os pontos A, B, C e escolha se a dissolução é endotérmica ou exotérmica antes de verificar. Nenhum ponto foi descontado.',
+              showNotebookBtn: false
+            };
+            persistState();
+            render();
+            return;
+          }
+          state.competencies[ch.tag].attempts += 1;
+          const locked = state.draft.curveLocked || {};
+          let allOk = true;
+          for (const k of ['A', 'B', 'C', 'thermo']) {
+            if (d[k] === ch.expected[k]) {
+              locked[k] = true;
+            } else {
+              allOk = false;
+            }
+          }
+          state.draft.curveLocked = locked;
+          if (allOk) {
+            advanceFromChallenge();
+          } else {
+            recordWrongAttempt(ch, ch.hints[0], ch.hints[1]);
+          }
+          return;
+        }
+
+        if (ch.type === 'ionic_experiments') {
+          const stepIdx = state.draft.ionicStep || 0;
+          const exp = ch.experiments[stepIdx];
+          if (!state.draft.ionicSelected) {
+            state.feedback = {
+              kind: 'warn',
+              title: 'Selecione uma opção',
+              message: 'Escolha qual sal formou o precipitado observado antes de confirmar. Nenhum ponto foi descontado.',
+              showNotebookBtn: false
+            };
+            persistState();
+            render();
+            return;
+          }
+          state.competencies[ch.tag].attempts += 1;
+          if (state.draft.ionicSelected === exp.expected) {
+            if (!state.draft.ionicSolved) state.draft.ionicSolved = [false, false];
+            state.draft.ionicSolved[stepIdx] = true;
+            if (stepIdx === 0) {
+              state.draft.ionicStep = 1;
+              state.draft.ionicSelected = null;
+              state.consecutiveErrorsOnCurrent = 0;
+              state.lastWrongSubmitAt = 0;
+              state.cooldownUntilMs = 0;
+              state.feedback = {
+                kind: 'success',
+                title: 'Mistura 1 correta!',
+                message: 'Você identificou o AgCl corretamente. Agora faça a Mistura 2 abaixo.',
+                showNotebookBtn: false
+              };
+              persistState();
+              render();
+            } else {
+              advanceFromChallenge();
+            }
+          } else {
+            recordWrongAttempt(ch, exp.hints[0], exp.hints[1]);
+          }
+          return;
+        }
+
+        if (ch.type === 'multiple_choice') {
+          if (!state.draft.selectedOption) {
+            state.feedback = {
+              kind: 'warn',
+              title: 'Escolha uma alternativa',
+              message: 'Selecione um método laboratorial antes de verificar. Nenhum ponto foi descontado.',
+              showNotebookBtn: false
+            };
+            persistState();
+            render();
+            return;
+          }
+          state.competencies[ch.tag].attempts += 1;
+          if (state.draft.selectedOption === ch.expected) {
+            advanceFromChallenge();
+          } else {
+            recordWrongAttempt(ch, ch.hints[0], ch.hints[1]);
+          }
+          return;
+        }
+
+        if (ch.type === 'organic_cloze') {
+          const slots = state.draft.clozeSlots || {};
+          if (!slots.b1 || !slots.b2 || !slots.b3 || !slots.b4) {
+            state.feedback = {
+              kind: 'warn',
+              title: 'Complete todas as lacunas',
+              message: 'Preencha as 4 lacunas da frase antes de concluir. Nenhum ponto foi descontado.',
+              showNotebookBtn: false
+            };
+            persistState();
+            render();
+            return;
+          }
+          state.competencies[ch.tag].attempts += 1;
+          const locked = state.draft.clozeLocked || {};
+          let allOk = true;
+          for (const b of ch.blanks) {
+            if (slots[b.id] === b.expected) {
+              locked[b.id] = true;
+            } else {
+              allOk = false;
+              slots[b.id] = null;
+            }
+          }
+          state.draft.clozeLocked = locked;
+          state.draft.activeBlankId = ch.blanks.find((b) => !locked[b.id])?.id || 'b1';
+          if (allOk) {
+            advanceFromChallenge();
+          } else {
+            recordWrongAttempt(ch, ch.hints[0], ch.hints[1]);
+          }
+        }
+      }
+
+      /* ======================================================================
+         7. LAUDO FINAL, ENVIO PARA GOOGLE SHEETS E EXPORTAÇÃO PDF
+      ====================================================================== */
+      function buildStudentDiagnosticHtml() {
+        const strong = [];
+        const improve = [];
+        for (const comp of COMPETENCIES) {
+          const stat = state.competencies[comp.id] || { errors: 0 };
+          if (stat.errors === 0) {
+            strong.push(comp.label);
+          } else {
+            improve.push({ label: comp.label, errors: stat.errors, tip: comp.tip });
+          }
+        }
+
+        let html = '<ul class="diag-list">';
+        if (strong.length > 0) {
+          html += `<li><strong>Pontos fortes (sem erros):</strong> ${strong.map(escapeHtml).join('; ')}.</li>`;
+        }
+        if (improve.length === 0) {
+          html += '<li><strong>Desempenho excelente:</strong> você acertou todas as competências sem necessidade de revisão extra!</li>';
+        } else {
+          for (const item of improve) {
+            const plural = item.errors === 1 ? '1 erro' : `${item.errors} erros`;
+            html += `<li><strong>Precisa treinar mais — ${escapeHtml(item.label)} (${plural}):</strong> ${escapeHtml(item.tip)}</li>`;
+          }
+        }
+        html += '</ul>';
+        return html;
+      }
+
+      function buildPayload(scoreTenths, readinessLabel, verificationCode) {
+        return {
+          submissionId: state.submissionId,
+          nome: state.student.name,
+          turma: state.student.className,
+          dataConclusao: state.completedAtIso,
+          dataConclusaoFormatada: formatDateTimeBR(state.completedAtIso),
+          tempoFormatado: formatDuration(state.elapsedSeconds),
+          tempoSegundos: Math.floor(state.elapsedSeconds),
+          nota: Number((scoreTenths / 10).toFixed(1)),
+          notaFormatada: formatScorePTBR(scoreTenths),
+          nivelProntidao: readinessLabel,
+          totalErros: state.totalErrors,
+          errosPorCompetencia: {
+            calculo_proporcao: state.competencies.calculo_proporcao.errors,
+            leitura_curva: state.competencies.leitura_curva.errors,
+            calculo_corpo_fundo: state.competencies.calculo_corpo_fundo.errors,
+            precipitacao_ionica: state.competencies.precipitacao_ionica.errors,
+            solubilidade_organica: state.competencies.solubilidade_organica.errors
+          },
+          sinalChute: state.guessAlertCount > 0,
+          qtdAlertasChute: state.guessAlertCount,
+          consultasCaderno: state.notebookOpens,
+          codigoVerificacao: verificationCode
+        };
+      }
+
+      function buildContingencyText(payload) {
+        const e = payload.errosPorCompetencia;
+        return [
+          '=== LAUDO OEV: SOLUBILIDADE E PRECIPITAÇÃO ===',
+          `Aluno: ${payload.nome} | Turma: ${payload.turma}`,
+          `Conclusão: ${payload.dataConclusaoFormatada} | Tempo: ${payload.tempoFormatado}`,
+          `Nota: ${payload.notaFormatada} / 10,0 (${payload.nivelProntidao})`,
+          `Total de erros: ${payload.totalErros} | Caderno de Apoio: ${payload.consultasCaderno}x`,
+          `Erros por competência -> Proporção: ${e.calculo_proporcao} | Curva: ${e.leitura_curva} | Corpo de Fundo: ${e.calculo_corpo_fundo} | Precipitação Iônica: ${e.precipitacao_ionica} | Orgânica: ${e.solubilidade_organica}`,
+          `Sinal de Chute/Pressa: ${payload.sinalChute ? `Sim (${payload.qtdAlertasChute}x)` : 'Não'}`,
+          `Código de Verificação: ${payload.codigoVerificacao}`,
+          `ID: ${payload.submissionId}`
+        ].join('\n');
+      }
+
+      function renderFinalScreen(submissionFeedback) {
+        const scoreTenths = calculateScoreTenths(state.totalErrors);
+        const scoreStr = formatScorePTBR(scoreTenths);
+        const readiness = getReadinessBadge(scoreTenths);
+        const verificationCode = computeVerificationCode({
+          name: state.student.name,
+          className: state.student.className,
+          scoreTenths,
+          totalErrors: state.totalErrors,
+          competencies: state.competencies,
+          guessAlertCount: state.guessAlertCount
+        });
+
+        const payload = buildPayload(scoreTenths, readiness.label, verificationCode);
+        const isSent = Boolean(state.submission && state.submission.sent);
+        const sentTimeStr = isSent && state.submission.sentAt
+          ? new Date(state.submission.sentAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+          : '';
+
+        const sendBtnLabel = isSent
+          ? `&#10003; Enviado ao professor (${sentTimeStr})`
+          : (state.submission?.status === 'error' ? 'Tentar enviar novamente' : 'Enviar para o Professor');
+
+        const sendBtnClass = isSent ? 'btn btn-success btn-block' : 'btn btn-primary btn-block';
+        const showContingency = Boolean(submissionFeedback && submissionFeedback.showContingency);
+
+        appEl.innerHTML = `
+          <section class="card">
+            <div class="report-header">
+              <div>
+                <span class="hero-tag" style="margin-bottom:6px;">Laudo Final &bull; Operação Laboratório</span>
+                <h1>${escapeHtml(state.student.name)}</h1>
+                <div class="readiness-pill ${readiness.cssClass}">${escapeHtml(readiness.label)}</div>
+              </div>
+              <div class="score-circle">
+                <div class="score-label">Nota Final</div>
+                <div class="score-value tabular">${scoreStr} / 10,0</div>
+              </div>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-item">
+                <span class="meta-k">Turma</span>
+                <span class="meta-v">${escapeHtml(state.student.className)}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-k">Concluído em</span>
+                <span class="meta-v tabular">${escapeHtml(formatDateTimeBR(state.completedAtIso))}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-k">Tempo total</span>
+                <span class="meta-v tabular">${formatDuration(state.elapsedSeconds)}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-k">Total de erros</span>
+                <span class="meta-v tabular">${state.totalErrors}</span>
+              </div>
+            </div>
+
+            <h3>Feedback Diagnóstico para Você</h3>
+            ${buildStudentDiagnosticHtml()}
+
+            <h3>Resumo Técnico para o Professor</h3>
+            <table class="tech-table">
+              <thead>
+                <tr>
+                  <th>Competência Avaliada</th>
+                  <th class="num">Erros</th>
+                  <th class="num">Tentativas</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${COMPETENCIES.map((c) => {
+                  const st = state.competencies[c.id];
+                  return `
+                    <tr>
+                      <td>${escapeHtml(c.label)}</td>
+                      <td class="num tabular">${st.errors}</td>
+                      <td class="num tabular">${st.attempts}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+
+            <div class="verify-box">
+              <div>
+                <strong>Sinal de Chute/Pressa:</strong> ${state.guessAlertCount > 0 ? `Sim (${state.guessAlertCount} alerta${state.guessAlertCount > 1 ? 's' : ''})` : 'Não'}
+                &nbsp;&bull;&nbsp;
+                <strong>Caderno de Apoio:</strong> ${state.notebookOpens} consulta${state.notebookOpens === 1 ? '' : 's'}
+              </div>
+              <div>
+                <strong>Código:</strong> <span class="verify-code">${verificationCode}</span>
+              </div>
+            </div>
+
+            <div class="print-only-status">
+              Registro eletrônico: ${isSent ? `Enviado à planilha do professor às ${sentTimeStr}` : 'Comprovante gerado para entrega no Google Sala de Aula'} &bull; ID: ${escapeHtml(state.submissionId)}
+            </div>
+
+            ${submissionFeedback && submissionFeedback.message ? `
+              <div class="feedback ${submissionFeedback.kind === 'error' ? 'is-error' : submissionFeedback.kind === 'warn' ? 'is-warn' : 'is-success'} no-print">
+                <div class="feedback-title">${escapeHtml(submissionFeedback.title)}</div>
+                <div>${submissionFeedback.message}</div>
+              </div>
+            ` : ''}
+
+            <div class="delivery-actions no-print">
+              <div>
+                <button id="btn-send-sheet" type="button" class="${sendBtnClass}" ${isSent ? 'disabled' : ''}>
+                  ${sendBtnLabel}
+                </button>
+              </div>
+              <div>
+                <button id="btn-print-pdf" type="button" class="btn btn-secondary btn-block">
+                  Salvar em PDF (Google Sala de Aula)
+                </button>
+                <p class="micro-tip">No celular, escolha &ldquo;Salvar como PDF&rdquo; na janela que abrir para anexar no Classroom.</p>
+              </div>
+            </div>
+
+            ${showContingency ? `
+              <div class="contingency-box no-print">
+                <strong>Plano B (sem internet ou planilha ainda não configurada):</strong> você pode copiar o relatório abaixo e colar nos comentários particulares do Google Sala de Aula.
+                <div class="btn-row">
+                  <button id="btn-copy-contingency" type="button" class="btn btn-secondary">Copiar relatório em texto</button>
+                </div>
+                <textarea id="contingency-textarea" class="copy-fallback-area" readonly hidden></textarea>
+              </div>
+            ` : ''}
+          </section>
+
+          <div class="footer-reset no-print">
+            <button id="btn-reset-all" type="button" class="btn btn-ghost">Reiniciar atividade (outro aluno)</button>
+          </div>
+        `;
+
+        const sendBtn = document.getElementById('btn-send-sheet');
+        if (sendBtn && !isSent) {
+          sendBtn.addEventListener('click', () => submitToAppsScript(payload));
+        }
+
+        document.getElementById('btn-print-pdf').addEventListener('click', () => {
+          window.print();
+        });
+
+        const copyBtn = document.getElementById('btn-copy-contingency');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            const text = buildContingencyText(payload);
+            const textarea = document.getElementById('contingency-textarea');
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                copyBtn.textContent = 'Relatório copiado!';
+                return;
+              }
+            } catch (err) {
+              // Fallback manual abaixo
+            }
+            textarea.hidden = false;
+            textarea.value = text;
+            textarea.focus();
+            textarea.select();
+            try {
+              document.execCommand('copy');
+              copyBtn.textContent = 'Relatório copiado!';
+            } catch (err) {
+              copyBtn.textContent = 'Selecione e copie o texto abaixo';
+            }
+          });
+        }
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          if (window.confirm('Tem certeza que deseja apagar este laudo e iniciar para outro aluno?')) {
+            safeRemoveStorage(CONFIG.STORAGE_KEY);
+            state = createInitialState();
+            render();
+          }
+        });
+      }
+
+      async function submitToAppsScript(payload) {
+        const sendBtn = document.getElementById('btn-send-sheet');
+        const url = (CONFIG.APPS_SCRIPT_URL || '').trim();
+
+        if (!url) {
+          state.submission = { sent: false, sentAt: null, status: 'error' };
+          persistState();
+          renderFinalScreen({
+            kind: 'warn',
+            title: 'Planilha do professor ainda não conectada',
+            message: 'O link do Google Apps Script ainda não foi preenchido neste arquivo. Salve o PDF acima para entregar no Classroom ou use o Plano B abaixo.',
+            showContingency: true
+          });
+          return;
+        }
+
+        if (sendBtn) {
+          sendBtn.disabled = true;
+          sendBtn.textContent = 'Enviando para a planilha...';
+        }
+
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow'
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || 'Resposta inválida do servidor');
+          }
+
+          state.submission = {
+            sent: true,
+            sentAt: new Date().toISOString(),
+            status: 'sent'
+          };
+          persistState();
+          renderFinalScreen({
+            kind: 'success',
+            title: 'Resultado registrado com sucesso!',
+            message: 'Seus dados já estão na planilha do professor. Agora clique em <strong>Salvar em PDF</strong> para anexar o comprovante no Google Sala de Aula.',
+            showContingency: false
+          });
+        } catch (err) {
+          state.submission = { sent: false, sentAt: null, status: 'error' };
+          persistState();
+          renderFinalScreen({
+            kind: 'error',
+            title: 'Não foi possível confirmar o envio pela rede',
+            message: 'Verifique sua conexão com a internet e clique em <strong>Tentar enviar novamente</strong>. Se a rede continuar instável, salve o PDF ou copie o texto abaixo.',
+            showContingency: true
+          });
+        }
+      }
+
+      /* ======================================================================
+         8. MODAL DO CADERNO DE APOIO E TIMERS
+      ====================================================================== */
+      function renderNotebookTab(tabIndex) {
+        const idx = Math.max(0, Math.min(NOTEBOOK_TABS.length - 1, tabIndex));
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = Number(btn.getAttribute('data-tab')) === idx;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        const tab = NOTEBOOK_TABS[idx];
+        modalContentEl.innerHTML = tab.html;
+      }
+
+      function openNotebookModal(defaultTabIndex) {
+        state.notebookOpens += 1;
+        persistState();
+        renderNotebookTab(defaultTabIndex);
+        modalEl.hidden = false;
+        modalCloseBtn.focus();
+      }
+
+      function closeNotebookModal() {
+        modalEl.hidden = true;
+        if (!fabBtn.hidden) fabBtn.focus();
+      }
+
+      fabBtn.addEventListener('click', () => {
+        const ch = CHALLENGES[state.currentIndex];
+        const tabIdx = ch ? ch.phase - 1 : 0;
+        openNotebookModal(tabIdx);
+      });
+
+      modalCloseBtn.addEventListener('click', closeNotebookModal);
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) closeNotebookModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modalEl.hidden) {
+          closeNotebookModal();
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderNotebookTab(Number(btn.getAttribute('data-tab')));
+        });
+      });
+
+      function startCooldownTicker() {
+        if (cooldownTimerId) clearInterval(cooldownTimerId);
+        cooldownTimerId = setInterval(() => {
+          const remaining = getCooldownRemainingSec();
+          const btn = document.getElementById('btn-submit-challenge');
+          if (!btn || state.screen !== 'challenge') {
+            clearInterval(cooldownTimerId);
+            cooldownTimerId = null;
+            return;
+          }
+          if (remaining > 0) {
+            btn.disabled = true;
+            btn.textContent = `Aguarde ${remaining}s para tentar novamente`;
+          } else {
+            clearInterval(cooldownTimerId);
+            cooldownTimerId = null;
+            state.cooldownUntilMs = 0;
+            persistState();
+            render();
+          }
+        }, 300);
+      }
+
+      function startElapsedTimer() {
+        if (elapsedTimerId) clearInterval(elapsedTimerId);
+        lastTickMs = Date.now();
+        elapsedTimerId = setInterval(() => {
+          if (state.screen !== 'challenge') {
+            stopElapsedTimer();
+            return;
+          }
+          const now = Date.now();
+          const deltaSec = Math.floor((now - lastTickMs) / 1000);
+          if (deltaSec >= 1) {
+            state.elapsedSeconds += Math.min(deltaSec, 5);
+            lastTickMs = now;
+            persistState();
+          }
+        }, 1000);
+      }
+
+      function stopElapsedTimer() {
+        if (elapsedTimerId) {
+          clearInterval(elapsedTimerId);
+          elapsedTimerId = null;
+        }
+      }
+
+      function render() {
+        updateChromeVisibility();
+        if (state.screen === 'start') {
+          renderStartScreen();
+        } else if (state.screen === 'challenge') {
+          renderChallengeScreen();
+          if (getCooldownRemainingSec() > 0) startCooldownTicker();
+        } else {
+          renderFinalScreen();
+        }
+      }
+
+      // Inicialização: se já concluiu anteriormente, restaura diretamente o Laudo Final
+      function bootstrap() {
+        const saved = safeReadStorage(CONFIG.STORAGE_KEY);
+        if (saved && saved.screen === 'final' && saved.student && saved.student.name) {
+          state = saved;
+        }
+        render();
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
